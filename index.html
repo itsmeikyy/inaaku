@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ina... 🤍</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap');
+        
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: radial-gradient(circle at top, #FFF6FA, #FFDCEB 45%, #F8CBE2 75%, #EBC8FF); 
+            margin: 0; 
+            padding: 0; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            color: #5E3952; 
+            overflow: hidden; 
+            touch-action: none; 
+        }
+        
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+        @keyframes slideUpFade { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulseGlow { 0% { box-shadow: 0 0 15px rgba(255, 197, 222, 0.3); } 50% { box-shadow: 0 0 30px rgba(255, 197, 222, 0.6); } 100% { box-shadow: 0 0 15px rgba(255, 197, 222, 0.3); } }
+
+        /* --- SCREEN: START --- */
+        #start-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 200; transition: opacity 1s; }
+        #start-screen h1 { animation: float 3s ease-in-out infinite; margin-bottom: 5px; text-shadow: 0 0 20px #fff; font-size: 2.2em; text-align: center; padding: 0 20px; font-weight: 600; line-height: 1.4; }
+        #start-screen p { margin-bottom: 25px; opacity: 0.8; font-size: 1.1em; text-align: center; font-weight: 300; line-height: 1.6; }
+        
+        .btn-play { 
+            background: linear-gradient(135deg, #FFB7D5, #FFA0C7); 
+            color: #fff; 
+            border: none; 
+            padding: 15px 40px; 
+            font-size: 1.1em; 
+            border-radius: 30px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            animation: pulseGlow 2s infinite; 
+            transition: transform 0.2s, background 0.3s; 
+            font-family: 'Poppins', sans-serif; 
+            margin-top: 15px; 
+            box-shadow: 0 10px 20px rgba(255,120,180,0.15);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .btn-play:hover { background: #FF8DBB; }
+        .btn-play:active { transform: scale(0.95); }
+
+        /* --- SCREEN: STORY PROLOGUE --- */
+        #story-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 150; transition: opacity 1s; padding: 20px; box-sizing: border-box; }
+        .story-text-container { min-height: 150px; display: flex; align-items: center; justify-content: center; margin-bottom: 30px; }
+        #story-text { font-size: 1.25em; text-align: center; font-weight: 300; line-height: 1.6; color: #5E3952; text-shadow: 0 0 15px rgba(255, 255, 255, 0.8); opacity: 1; transition: opacity 0.5s ease; padding: 0 15px; }
+        .story-controls { display: flex; gap: 15px; }
+        .btn-story { background: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.6); color: #69475D; padding: 12px 25px; border-radius: 20px; font-family: 'Poppins', sans-serif; font-size: 1em; cursor: pointer; backdrop-filter: blur(5px); transition: all 0.3s; }
+        .btn-story:active { transform: scale(0.95); }
+        .btn-story.highlight { background: linear-gradient(135deg, #FFB7D5, #FFA0C7); border: none; font-weight: 600; box-shadow: 0 10px 20px rgba(255,120,180,0.15); color: #fff; }
+
+        /* --- SCREEN: TIUP LILIN --- */
+        #intro-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 100; transition: opacity 1s; }
+        .candle { font-size: 90px; transition: transform 0.3s; text-shadow: 0 0 30px rgba(255, 150, 50, 0.8); animation: float 2s ease-in-out infinite; cursor: pointer; margin-top: 10px;}
+        .intro-text { font-size: 1.3em; margin-bottom: 20px; font-weight: 300; text-align: center; padding: 0 30px; color: #5E3952; line-height: 1.6; text-shadow: 0 0 15px rgba(255, 255, 255, 0.8);}
+        .mic-status { font-size: 0.85em; color: #6D4C63; margin-top: 15px; opacity: 0.8; font-weight: 300; text-align: center; line-height: 1.5; padding: 0 20px; }
+
+        /* --- SCREEN: PESAN ROMANTIS --- */
+        #message-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 90; }
+        .romantic-msg { font-size: 1.4em; color: #5E3952; font-weight: 300; text-align: center; padding: 0 30px; opacity: 0; transition: opacity 1.2s ease-in-out; position: absolute; text-shadow: 0 0 15px rgba(255, 255, 255, 0.8); line-height: 1.6; }
+
+        /* --- SCREEN: GAME --- */
+        #game-wrapper { display: none; flex-direction: column; align-items: center; width: 100%; height: 100%; justify-content: center; }
+        #game-container { position: relative; width: 340px; height: 520px; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(255,120,180,0.15); border: 2px solid rgba(255,255,255,0.6); }
+        canvas { display: block; width: 100%; height: 100%; background: linear-gradient(180deg, #FFF5FA, #FFE4F0, #FFD2E7); }
+        #score-display { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); font-size: 3em; font-weight: 800; z-index: 15; text-shadow: 0 0 20px rgba(255,255,255,0.9); display: none; color: #FF6FAE; }
+        
+        #ui-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,245,250,0.75); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 20; transition: backdrop-filter 0.5s ease; cursor: pointer; }
+        #tap-to-start { display: none; position: absolute; bottom: 50px; left: 0; width: 100%; text-align: center; font-size: 1.2em; color: #FF6FAE; text-shadow: 0 0 10px rgba(255,255,255,0.8); z-index: 15; animation: float 2s infinite; font-weight: 400; pointer-events: none; line-height: 1.6;}
+        
+        /* --- SCREEN: WIN & LOVE LETTER --- */
+        #win-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 25; background: rgba(255,245,250,.92); backdrop-filter: blur(20px); padding: 15px; box-sizing: border-box; transition: background 2s ease; }
+        .letter-container { width: 100%; max-width: 320px; max-height: 55%; background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,0.8); border-radius: 20px; padding: 25px 20px; box-shadow: 0 20px 50px rgba(255,120,180,.15); backdrop-filter: blur(18px); overflow-y: auto; text-align: left; opacity: 0; margin-bottom: 20px; }
+        .letter-container::-webkit-scrollbar { width: 4px; }
+        .letter-container::-webkit-scrollbar-track { background: rgba(255,120,180,0.1); border-radius: 10px; }
+        .letter-container::-webkit-scrollbar-thumb { background: rgba(255, 183, 213, 0.6); border-radius: 10px; }
+        
+        .letter-text { font-size: 0.95em; line-height: 1.6; color: #5E3952; font-weight: 300; margin: 0; }
+        .letter-text p { margin-bottom: 15px; }
+        .letter-text p:last-child { margin-bottom: 0; }
+        
+        .btn-wa { background: linear-gradient(135deg, #FFB7D5, #FFA0C7); color: #fff; text-decoration: none; padding: 15px 35px; border-radius: 30px; font-weight: 600; box-shadow: 0 10px 20px rgba(255,120,180,0.15); display: none; gap: 10px; align-items: center; font-size: 1.1em; opacity: 0; text-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .show-anim { animation: slideUpFade 1.2s ease-out forwards; }
+        
+        #final-text { display: none; color: #6D4C63; font-size: 1.3em; font-weight: 300; text-align: center; line-height: 1.6; margin-bottom: 30px; animation: slideUpFade 2s ease-out forwards; padding: 0 20px;}
+    </style>
+</head>
+<body>
+
+<div id="start-screen">
+    <h1>Happy Birthday, Ina. 🤍🎂</h1>
+    <p>Iky cuma mau pinjam beberapa menit<br>dari hari spesial Ina. 🤍</p>
+    <button class="btn-play" onclick="startStory()">Buka Hadiahnya 🤍</button>
+</div>
+
+<div id="story-screen">
+    <div class="story-text-container">
+        <div id="story-text">Happy Birthday, Ina. 🤍</div>
+    </div>
+    <div class="story-controls">
+        <button class="btn-story" id="btn-prev" onclick="changeStory(-1)" style="display:none;">&lt; Sebelumnya</button>
+        <button class="btn-story highlight" id="btn-next" onclick="changeStory(1)">Lanjut &gt;</button>
+    </div>
+</div>
+
+<div id="intro-screen">
+    <div class="intro-text">Sekarang... giliran Ina.<br>Bikin satu harapan dulu.<br>Terus tiup lilinnya ya. 🎂</div>
+    <div class="candle" id="candle-emoji">🎂</div>
+    <div class="mic-status" id="mic-info">🎤 Memuat Mic...</div>
+</div>
+
+<div id="message-screen">
+    <div class="romantic-msg" id="msg1">Wish accepted. ✨<br>Semoga semua harapan Ina<br>pelan-pelan jadi nyata. 🤍</div>
+    <div class="romantic-msg" id="msg2">Eh... belum selesai. 🤏🏻</div>
+    <div class="romantic-msg" id="msg3">Sebelum hadiah terakhir...<br>Ina harus kejar Iky dulu. 😌</div>
+</div>
+
+<div id="game-wrapper">
+    <div id="game-container">
+        <div id="score-display">0</div>
+        
+        <div id="ui-overlay">
+            <div id="ui-text" style="font-size: 1.4em; color: #5E3952; font-weight: 300; text-align: center; text-shadow: 0 0 15px rgba(255,255,255,0.8); line-height: 1.4;">
+                Tangkap Iky.<br>Kalau bisa. 😌
+            </div>
+            <p id="ui-subtext" style="text-align: center; padding: 0 20px; font-size: 1.1em; opacity: 0.8; margin-top: 25px; font-weight: 300; color: #69475D; line-height: 1.6;">
+                klo udah siap...<br>tap layarnya. 👀🤍
+            </p>
+        </div>
+
+        <div id="tap-to-start">
+            Tap sekali.<br>Iky langsung kabur.<br>🏃🏻
+        </div>
+        
+        <div id="win-screen">
+            <h1 id="win-title" style="color: #69475D; font-size: 1.8em; text-shadow: 0 0 15px #fff; margin:0 0 20px 0; text-align: center; opacity: 0; font-weight: 600; line-height: 1.4;">AKHIRNYA KETEMU.<br>🤍</h1>
+            
+            <div class="letter-container" id="letter-box">
+                <div class="letter-text">
+                    <p>Hari ini harinya Ina.<br>Selamat ulang tahun ya. 🤍</p>
+                    <p>Hari ini Iky cuma mau bilang makasih.<br>Makasih udah selalu sabar, mau dengerin Iky, dan terus jadi penyemangat.</p>
+                    <p>Iky bakal terus belajar jadi laki laki yang lebih baik buat Ina.<br>berusaha buat selalu ada dan jadi tempat Ina pulang kalau dunia lagi bikin capek.</p>
+                    <p>Yang paling Iky syukuri...<br>bukan cuma bisa merayakan hari ini.<br>Tapi menyadari kalau Tuhan nitipin orang sehebat Ina di hidup Iky.</p>
+                    <p>Happy Birthday, Ina.<br>Terima kasih...<br>udah hadir di hidup Iky.<br>🤍</p>
+                </div>
+            </div>
+            
+            <button id="btn-finish-letter" class="btn-play" style="display:none; opacity: 0; margin-top: 5px;">Lanjut 🤍</button>
+            
+            <div id="final-text">
+                warning.<br>setelah pencet tombol di bawah,<br>iky bakal merasa disayang lebih banyak.<br>🤏🏻🤍
+            </div>
+
+            <a href="https://wa.me/60178700501?text=YEYY%20INA%20MENANG!%20%F0%9F%A4%8D%0Asuratnya%20bikin%20baper%20%2C%20ky.%0Acayang%20icy%20banyaaak.%20%F0%9F%A4%8D" target="_blank" class="btn-wa" id="wa-btn">
+                Peluk Iky 🤍
+            </a>
+        </div>
+        <canvas id="gameCanvas" width="340" height="520"></canvas>
+    </div>
+</div>
+
+<script>
+    /* --- 1. HAPTIC & LIVE AUDIO SYNTHESIZER ENGINE --- */
+    let sysAudio;
+    function initAudio() {
+        if(!sysAudio) sysAudio = new (window.AudioContext || window.webkitAudioContext)();
+        if(sysAudio.state === 'suspended') sysAudio.resume();
+    }
+
+    function playSFX(type) {
+        if(!sysAudio) return;
+        const osc = sysAudio.createOscillator(); const gain = sysAudio.createGain();
+        osc.connect(gain); gain.connect(sysAudio.destination);
+        let now = sysAudio.currentTime;
+
+        if(type === 'click') {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(600, now);
+            gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+            osc.start(now); osc.stop(now + 0.1);
+        } else if (type === 'jump') {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(300, now); osc.frequency.exponentialRampToValueAtTime(500, now + 0.1);
+            gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+            osc.start(now); osc.stop(now + 0.1);
+        } else if (type === 'score') {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(800, now); osc.frequency.setValueAtTime(1200, now + 0.05);
+            gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+            osc.start(now); osc.stop(now + 0.15);
+        } else if (type === 'hit') {
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, now); osc.frequency.exponentialRampToValueAtTime(50, now + 0.3);
+            gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+            osc.start(now); osc.stop(now + 0.3);
+        } else if (type === 'magic') {
+            [600, 800, 1000, 1200].forEach((freq, i) => {
+                let o = sysAudio.createOscillator(); let g = sysAudio.createGain(); o.type = 'triangle'; o.connect(g); g.connect(sysAudio.destination);
+                o.frequency.setValueAtTime(freq, now + i*0.08); g.gain.setValueAtTime(0.05, now + i*0.08); g.gain.exponentialRampToValueAtTime(0.01, now + i*0.08 + 0.3);
+                o.start(now + i*0.08); o.stop(now + i*0.08 + 0.3);
+            });
+        } else if (type === 'win') {
+            [400, 500, 600, 800].forEach((freq, i) => {
+                let o = sysAudio.createOscillator(); let g = sysAudio.createGain(); o.type = 'sine'; o.connect(g); g.connect(sysAudio.destination);
+                o.frequency.setValueAtTime(freq, now + i*0.1); g.gain.setValueAtTime(0.1, now + i*0.1); g.gain.exponentialRampToValueAtTime(0.01, now + i*0.1 + 0.8);
+                o.start(now + i*0.1); o.stop(now + i*0.1 + 0.8);
+            });
+        }
+    }
+
+    function vibe(ms) { if (navigator.vibrate) { navigator.vibrate(ms); } }
+
+    /* --- 2. STORY PROLOGUE ENGINE --- */
+    const stories = [
+        "Happy Birthday, Ina. 🤍<br>Hari ini bukan cuma soal nambah umur.<br>Tapi soal semua hal yang udah berhasil Ina lewatin.<br>Dan... Iky bangga sama itu. 🤍",
+        "Terima kasih ya...<br>karena masih jadi Ina yang selalu Iky kenal. 🌷",
+        "Iky udah nyiapin sesuatu buat Ina.<br>Siap? 🤍"
+    ];
+    let currentStory = 0; const storyTextEl = document.getElementById('story-text');
+    const btnPrev = document.getElementById('btn-prev'); const btnNext = document.getElementById('btn-next');
+
+    function startStory() {
+        initAudio(); playSFX('click'); vibe(30);
+        document.getElementById('start-screen').style.opacity = '0';
+        setTimeout(() => { document.getElementById('start-screen').style.display = 'none'; document.getElementById('story-screen').style.display = 'flex'; storyTextEl.innerHTML = stories[0]; }, 500);
+    }
+
+    function changeStory(dir) {
+        playSFX('click'); vibe(15); let nextIndex = currentStory + dir;
+        if (nextIndex >= stories.length) { initSurprise(); return; }
+        if (nextIndex < 0) return;
+        storyTextEl.style.opacity = '0';
+        setTimeout(() => {
+            currentStory = nextIndex; storyTextEl.innerHTML = stories[currentStory];
+            btnPrev.style.display = currentStory === 0 ? 'none' : 'block';
+            if (currentStory === stories.length - 1) {
+                btnNext.innerHTML = "Lanjut 🎂"; 
+            } else {
+                btnNext.innerHTML = "Lanjut &gt;"; 
+            }
+            storyTextEl.style.opacity = '1';
+        }, 300);
+    }
+
+    /* --- 3. MIC & CANDLE ENGINE --- */
+    let audioContext, analyser, microphone, javascriptNode;
+    let ditiup = false;
+    
+    function initSurprise() {
+        playSFX('click'); vibe(50); document.getElementById('story-screen').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('story-screen').style.display = 'none'; document.getElementById('intro-screen').style.display = 'flex';
+            document.getElementById('mic-info').innerText = "🎤 Mengaktifkan sensor tiupan...";
+            
+            // Fallback: If 8 seconds pass and candle is not blown, show helpful text
+            setTimeout(() => {
+                if (!ditiup) {
+                    let micInfo = document.getElementById('mic-info');
+                    if(!micInfo.innerText.includes("Belum kebaca")) {
+                        micInfo.innerHTML += "<br><br><span style='font-size:0.95em; color:#FF6FAE; font-weight:400;'>Belum kebaca? Tap kuenya aja ya. 🤍</span>";
+                    }
+                }
+            }, 8000);
+
+            navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+                document.getElementById('mic-info').innerText = "🎤 Sensor Aktif! (Tiup ke arah mic)";
+                audioContext = new AudioContext(); analyser = audioContext.createAnalyser(); microphone = audioContext.createMediaStreamSource(stream); javascriptNode = audioContext.createScriptProcessor(2048, 1, 1);
+                analyser.smoothingTimeConstant = 0.8; analyser.fftSize = 1024; microphone.connect(analyser); analyser.connect(javascriptNode); javascriptNode.connect(audioContext.destination);
+                
+                let blowFrames = 0;
+                javascriptNode.onaudioprocess = function() {
+                    let array = new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(array); 
+                    let values = 0; for (let i = 0; i < array.length; i++) values += array[i];
+                    let average = values / array.length;
+                    
+                    if (average > 25) { 
+                        blowFrames++;
+                        if(blowFrames > 5) { // butuh konsisten sekitar ~250ms
+                            blowCandle();
+                        }
+                    } else {
+                        blowFrames = 0;
+                    }
+                };
+            }).catch(function() { document.getElementById('mic-info').innerText = "🎤 Mic Error: Tap kuenya aja ya!"; });
+        }, 500);
+    }
+
+    document.getElementById('candle-emoji').onclick = blowCandle; 
+    function blowCandle() {
+        if (ditiup) return; ditiup = true; if(javascriptNode) javascriptNode.onaudioprocess = null;
+        playSFX('magic'); vibe([100, 50, 200]); 
+        document.getElementById('candle-emoji').innerText = "💨🧁"; document.getElementById('mic-info').innerText = "✨ WISH ACCEPTED! ✨";
+        setTimeout(() => { document.getElementById('intro-screen').style.opacity = '0'; setTimeout(() => { document.getElementById('intro-screen').style.display = 'none'; showMessages(); }, 1000); }, 1500);
+    }
+
+    function showMessages() {
+        document.getElementById('message-screen').style.display = 'flex';
+        const msgs = [document.getElementById('msg1'), document.getElementById('msg2'), document.getElementById('msg3')];
+        let i = 0;
+        function next() {
+            if(i < msgs.length) { msgs[i].style.opacity = 1; setTimeout(() => { msgs[i].style.opacity = 0; i++; setTimeout(next, 800); }, 3000);
+            } else { 
+                document.getElementById('message-screen').style.display = 'none'; 
+                document.getElementById('game-wrapper').style.display = 'flex'; 
+                gameLoop(); 
+            }
+        }
+        next();
+    }
+
+    /* --- 4. GAME ENGINE (AESTHETIC SOFT PINK) --- */
+    const canvas = document.getElementById('gameCanvas'); const ctx = canvas.getContext('2d');
+    const scoreDisplay = document.getElementById('score-display');
+    const winScreen = document.getElementById('win-screen'); const letterBox = document.getElementById('letter-box'); const waBtn = document.getElementById('wa-btn'); const winTitle = document.getElementById('win-title');
+
+    let gameState = 'standby'; let score = 0; let frameCount = 0;
+    const pipeGap = 210; const pipeSpeed = 2; const pipeSpawnRate = 130; 
+    let ina = { x: 50, y: 260, vy: 0, radius: 15, trail: [], wobble: 0 }; 
+    let iky = { x: 180, y: 260, targetY: 260, radius: 15, wobble: 0, trail: [] };
+    let pipes = []; let stars = []; let explosionParticles = []; let hasExploded = false;
+
+    const aestheticEmojis = ['✨', '🤍', '🌸'];
+    for(let i=0; i<25; i++) { 
+        stars.push({ 
+            x: Math.random()*canvas.width, 
+            y: Math.random()*canvas.height, 
+            size: Math.random()*12 + 10, 
+            speed: Math.random()*1 + 0.2, 
+            emoji: aestheticEmojis[Math.floor(Math.random()*aestheticEmojis.length)],
+            opacity: Math.random()*0.4 + 0.2
+        }); 
+    }
+
+    function gameLoop() { 
+        if (gameState !== 'standby') { update(); }
+        requestAnimationFrame(gameLoop); 
+    }
+
+    function createExplosion(x, y) {
+        playSFX('win'); vibe([150, 50, 100, 50, 300]); 
+        for(let i = 0; i < 60; i++) { explosionParticles.push({ x: x, y: y, vx: (Math.random() - 0.5) * 16, vy: (Math.random() - 0.5) * 16, life: 1, color: Math.random() > 0.5 ? '#FFB7D5' : '#FFF6FA', size: Math.random() * 5 + 3 }); }
+    }
+
+    function drawEmoji(obj, emoji, name, glowColor) {
+        ctx.beginPath(); 
+        // Draw Trail
+        for(let i = 0; i < obj.trail.length; i++) { 
+            let point = obj.trail[i]; let ratio = i / obj.trail.length; 
+            ctx.arc(point.x, point.y, obj.radius * ratio, 0, Math.PI*2); 
+            ctx.fillStyle = `rgba(${glowColor}, ${ratio * 0.4})`; 
+            ctx.fill(); ctx.beginPath(); 
+        }
+        
+        // Draw Emoji
+        ctx.font = "26px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = `rgb(${glowColor})`;
+        ctx.fillText(emoji, obj.x, obj.y);
+        ctx.shadowBlur = 0;
+        
+        // Draw Nickname melayang di atas karakter
+        ctx.font = "600 12px 'Poppins', sans-serif";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.shadowBlur = 5;
+        ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
+        ctx.fillText(name, obj.x, obj.y - 22);
+        ctx.shadowBlur = 0;
+    }
+
+    function update() {
+        frameCount++; ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        stars.forEach(s => { 
+            s.x -= s.speed; 
+            if(s.x < -20) { s.x = canvas.width + 20; s.y = Math.random()*canvas.height; } 
+            ctx.globalAlpha = s.opacity;
+            ctx.font = `${s.size}px Arial`;
+            ctx.fillText(s.emoji, s.x, s.y);
+        });
+        ctx.globalAlpha = 1;
+
+        ina.trail.push({x: ina.x, y: ina.y}); if(ina.trail.length > 15) ina.trail.shift();
+        iky.trail.push({x: iky.x, y: iky.y}); if(iky.trail.length > 15) iky.trail.shift();
+
+        if (gameState === 'won') {
+            ina.vy = 0; let centerX = canvas.width/2; let centerY = canvas.height/2;
+            ina.x += (centerX - 15 - ina.x) * 0.05; ina.y += (centerY - ina.y) * 0.05;
+            iky.x += (centerX + 15 - iky.x) * 0.05; iky.y += (centerY - iky.y) * 0.05;
+
+            let dist = Math.hypot(ina.x - iky.x, ina.y - iky.y);
+            if(dist < 32 && !hasExploded) {
+                hasExploded = true; createExplosion(centerX, centerY);
+                setTimeout(() => { 
+                    winScreen.style.display = 'flex'; 
+                    setTimeout(() => { 
+                        winTitle.classList.add('show-anim'); 
+                        letterBox.classList.add('show-anim'); 
+                        document.getElementById('btn-finish-letter').style.display = 'inline-block';
+                        document.getElementById('btn-finish-letter').classList.add('show-anim');
+                    }, 50); 
+                }, 1200);
+            }
+        } else if (gameState === 'playing') {
+            ina.vy += 0.4; ina.y += ina.vy;
+            let upcomingPipe = pipes.find(p => p.x + p.w > iky.x);
+            iky.targetY = upcomingPipe ? upcomingPipe.y + (pipeGap / 2) : canvas.height / 2;
+            iky.wobble += 0.1; iky.y += (iky.targetY - iky.y) * 0.06 + Math.sin(iky.wobble) * 2;
+            
+            if (frameCount % pipeSpawnRate === 0) { pipes.push({ x: canvas.width, y: Math.random()*(canvas.height - pipeGap - 100) + 50, w: 45, h: pipeGap, scored: false }); }
+        } else if (gameState === 'wait_for_tap' || gameState === 'countdown' || gameState === 'over') {
+            ina.wobble += 0.05; ina.y = 260 + Math.sin(ina.wobble) * 5;
+            iky.wobble += 0.05; iky.y = 260 + Math.sin(iky.wobble) * 5;
+        }
+
+        if(hasExploded) { for(let i = explosionParticles.length - 1; i >= 0; i--) { let ep = explosionParticles[i]; ep.x += ep.vx; ep.y += ep.vy; ep.life -= 0.02; if(ep.life <= 0) { explosionParticles.splice(i, 1); continue; } ctx.beginPath(); ctx.arc(ep.x, ep.y, ep.size, 0, Math.PI*2); ctx.fillStyle = ep.color; ctx.globalAlpha = ep.life; ctx.fill(); ctx.globalAlpha = 1; } }
+        
+        if (gameState === 'playing' && (ina.y > canvas.height || ina.y < 0)) resetGame();
+
+        for (let i = pipes.length - 1; i >= 0; i--) {
+            let p = pipes[i]; 
+            if(gameState === 'playing') p.x -= pipeSpeed;
+            
+            ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+            ctx.strokeStyle = "rgba(255, 183, 213, 0.8)";
+            ctx.lineWidth = 2;
+            
+            // Top pillar
+            ctx.beginPath();
+            if(ctx.roundRect) { ctx.roundRect(p.x, -20, p.w, p.y + 20, 15); } 
+            else { ctx.rect(p.x, -20, p.w, p.y + 20); }
+            ctx.fill(); ctx.stroke();
+            
+            // Bottom pillar
+            ctx.beginPath();
+            if(ctx.roundRect) { ctx.roundRect(p.x, p.y + p.h, p.w, canvas.height, 15); }
+            else { ctx.rect(p.x, p.y + p.h, p.w, canvas.height); }
+            ctx.fill(); ctx.stroke();
+            
+            // Aesthetic decor at the ends
+            ctx.font = "20px Arial";
+            ctx.fillText("☁️", p.x + p.w/2, p.y - 15);
+            ctx.fillText("☁️", p.x + p.w/2, p.y + p.h + 15);
+
+            if (gameState === 'playing' && ina.x+ina.radius > p.x && ina.x-ina.radius < p.x+p.w && (ina.y-ina.radius < p.y || ina.y+ina.radius > p.y+p.h)) resetGame();
+            if (gameState === 'playing' && !p.scored && p.x + p.w < ina.x) { score++; scoreDisplay.innerText = score; p.scored = true; playSFX('score'); vibe(20); if (score === 16) { gameState = 'won'; scoreDisplay.style.display = 'none'; } }
+            if (p.x + p.w < -50) pipes.splice(i, 1);
+        }
+        
+        drawEmoji(iky, "💙", "Iky", "100, 200, 255"); 
+        drawEmoji(ina, "🩷", "Ina", "255, 150, 200");
+    }
+
+    function resetGame() {
+        playSFX('hit'); vibe([50, 50, 100]); gameState = 'over'; 
+        const overlay = document.getElementById('ui-overlay');
+        overlay.style.display = 'flex';
+        overlay.style.backdropFilter = 'blur(10px)';
+        document.getElementById('ui-text').innerHTML = "Yah, Jatuh! 💔"; 
+        document.getElementById('ui-subtext').innerHTML = "Tap layar buat coba lagi. 🤍"; 
+        document.getElementById('ui-subtext').style.display = 'block';
+        scoreDisplay.style.display = 'none';
+    }
+
+    function startCinematic() {
+        gameState = 'countdown';
+        playSFX('click');
+        const overlay = document.getElementById('ui-overlay');
+        const uiText = document.getElementById('ui-text');
+        
+        overlay.style.backdropFilter = 'blur(10px)';
+        document.getElementById('ui-subtext').style.display = 'none';
+        
+        score = 0; pipes = []; hasExploded = false; explosionParticles = []; 
+        ina.y = 260; ina.vy = 0; ina.trail = []; 
+        iky.y = 260; iky.trail = []; scoreDisplay.innerText = 0;
+
+        let delays = [
+            { text: "Ready?", time: 800 },
+            { text: "3", time: 700 },
+            { text: "2", time: 700 },
+            { text: "1", time: 700 },
+            { text: "GO!", time: 700 }
+        ];
+
+        let totalTime = 0;
+        delays.forEach((step) => {
+            setTimeout(() => {
+                uiText.innerHTML = `<span style="font-size: ${step.text === 'Ready?' || step.text === 'GO!' ? '2em' : '3.5em'}; font-weight: 800; color: #FF6FAE; text-shadow: 0 0 20px #fff;">${step.text}</span>`;
+                playSFX('click'); vibe(20);
+            }, totalTime);
+            totalTime += step.time;
+        });
+
+        setTimeout(() => {
+            overlay.style.display = 'none';
+            // Set ke state wait_for_tap (game freeze di posisi awal, gravitasi nol)
+            gameState = 'wait_for_tap';
+            scoreDisplay.style.display = 'block';
+            document.getElementById('tap-to-start').innerHTML = "Tap sekali.<br>Iky langsung kabur.<br>🏃🏻";
+            document.getElementById('tap-to-start').style.display = 'block';
+        }, totalTime);
+    }
+
+    function handleTap(e) {
+        if (e.target.tagName.toLowerCase() === 'button' || e.target.tagName.toLowerCase() === 'a') return;
+        
+        if (gameState === 'standby' || gameState === 'over') {
+            startCinematic();
+        } else if (gameState === 'wait_for_tap') {
+            // Baru mulai berjalan semua logic permainannya saat tap pertama ditekan.
+            gameState = 'playing';
+            document.getElementById('tap-to-start').style.display = 'none';
+            ina.vy = -6.5; 
+            playSFX('jump'); vibe(10);
+        } else if (gameState === 'playing') {
+            ina.vy = -6.5; 
+            playSFX('jump'); vibe(10);
+        }
+    }
+
+    window.addEventListener('touchstart', handleTap);
+    window.addEventListener('mousedown', handleTap);
+
+    // Letter Finish Logic
+    document.getElementById('btn-finish-letter').onclick = function() {
+        playSFX('click'); vibe(20);
+        winTitle.style.display = 'none';
+        letterBox.style.display = 'none';
+        this.style.display = 'none';
+        
+        winScreen.style.background = '#FFF7FB'; 
+        winScreen.style.backdropFilter = 'none';
+        
+        setTimeout(() => {
+            document.getElementById('final-text').style.display = 'block';
+            setTimeout(() => {
+                waBtn.style.display = 'flex';
+                waBtn.classList.add('show-anim');
+            }, 1500);
+        }, 1000);
+    };
+
+</script>
+</body>
+</html>
