@@ -309,7 +309,7 @@
             } else { 
                 document.getElementById('message-screen').style.display = 'none'; 
                 document.getElementById('game-wrapper').style.display = 'flex'; 
-                gameLoop(); 
+                requestAnimationFrame(gameLoop); 
             }
         }
         next();
@@ -325,6 +325,10 @@
     let ina = { x: 50, y: 260, vy: 0, radius: 15, trail: [], wobble: 0 }; 
     let iky = { x: 180, y: 260, targetY: 260, radius: 15, wobble: 0, trail: [] };
     let pipes = []; let stars = []; let explosionParticles = []; let hasExploded = false;
+    
+    let lastTime = 0;
+    let pipeSpawnTimer = 0;
+    let trailTimer = 0;
 
     const aestheticEmojis = ['✨', '🤍', '🌸'];
     for(let i=0; i<25; i++) { 
@@ -338,8 +342,19 @@
         }); 
     }
 
-    function gameLoop() { 
-        if (gameState !== 'standby') { update(); }
+    function gameLoop(timestamp) { 
+        if (!timestamp) timestamp = performance.now();
+        if (!lastTime) lastTime = timestamp;
+        let dt = timestamp - lastTime;
+        lastTime = timestamp;
+        
+        // Prevent huge jumps if tab is inactive
+        if (dt > 100) dt = 100;
+        
+        // Calculate Delta Time multiplier (1.0 at 60fps)
+        let dtMultiplier = dt / 16.6666;
+
+        if (gameState !== 'standby') { update(dtMultiplier, dt); }
         requestAnimationFrame(gameLoop); 
     }
 
@@ -376,11 +391,11 @@
         ctx.shadowBlur = 0;
     }
 
-    function update() {
+    function update(dtMultiplier, dt) {
         frameCount++; ctx.clearRect(0, 0, canvas.width, canvas.height);
         
         stars.forEach(s => { 
-            s.x -= s.speed; 
+            s.x -= s.speed * dtMultiplier; 
             if(s.x < -20) { s.x = canvas.width + 20; s.y = Math.random()*canvas.height; } 
             ctx.globalAlpha = s.opacity;
             ctx.font = `${s.size}px Arial`;
@@ -388,13 +403,17 @@
         });
         ctx.globalAlpha = 1;
 
-        ina.trail.push({x: ina.x, y: ina.y}); if(ina.trail.length > 15) ina.trail.shift();
-        iky.trail.push({x: iky.x, y: iky.y}); if(iky.trail.length > 15) iky.trail.shift();
+        trailTimer += dt;
+        if (trailTimer >= 16.6666) {
+            ina.trail.push({x: ina.x, y: ina.y}); if(ina.trail.length > 15) ina.trail.shift();
+            iky.trail.push({x: iky.x, y: iky.y}); if(iky.trail.length > 15) iky.trail.shift();
+            trailTimer -= 16.6666;
+        }
 
         if (gameState === 'won') {
             ina.vy = 0; let centerX = canvas.width/2; let centerY = canvas.height/2;
-            ina.x += (centerX - 15 - ina.x) * 0.05; ina.y += (centerY - ina.y) * 0.05;
-            iky.x += (centerX + 15 - iky.x) * 0.05; iky.y += (centerY - iky.y) * 0.05;
+            ina.x += (centerX - 15 - ina.x) * 0.05 * dtMultiplier; ina.y += (centerY - ina.y) * 0.05 * dtMultiplier;
+            iky.x += (centerX + 15 - iky.x) * 0.05 * dtMultiplier; iky.y += (centerY - iky.y) * 0.05 * dtMultiplier;
 
             let dist = Math.hypot(ina.x - iky.x, ina.y - iky.y);
             if(dist < 32 && !hasExploded) {
@@ -410,24 +429,28 @@
                 }, 1200);
             }
         } else if (gameState === 'playing') {
-            ina.vy += 0.4; ina.y += ina.vy;
+            ina.vy += 0.4 * dtMultiplier; ina.y += ina.vy * dtMultiplier;
             let upcomingPipe = pipes.find(p => p.x + p.w > iky.x);
             iky.targetY = upcomingPipe ? upcomingPipe.y + (pipeGap / 2) : canvas.height / 2;
-            iky.wobble += 0.1; iky.y += (iky.targetY - iky.y) * 0.06 + Math.sin(iky.wobble) * 2;
+            iky.wobble += 0.1 * dtMultiplier; iky.y += ((iky.targetY - iky.y) * 0.06 + Math.sin(iky.wobble) * 2) * dtMultiplier;
             
-            if (frameCount % pipeSpawnRate === 0) { pipes.push({ x: canvas.width, y: Math.random()*(canvas.height - pipeGap - 100) + 50, w: 45, h: pipeGap, scored: false }); }
+            pipeSpawnTimer += dt;
+            if (pipeSpawnTimer >= (pipeSpawnRate * 16.6666)) { 
+                pipes.push({ x: canvas.width, y: Math.random()*(canvas.height - pipeGap - 100) + 50, w: 45, h: pipeGap, scored: false }); 
+                pipeSpawnTimer -= (pipeSpawnRate * 16.6666);
+            }
         } else if (gameState === 'wait_for_tap' || gameState === 'countdown' || gameState === 'over') {
-            ina.wobble += 0.05; ina.y = 260 + Math.sin(ina.wobble) * 5;
-            iky.wobble += 0.05; iky.y = 260 + Math.sin(iky.wobble) * 5;
+            ina.wobble += 0.05 * dtMultiplier; ina.y = 260 + Math.sin(ina.wobble) * 5;
+            iky.wobble += 0.05 * dtMultiplier; iky.y = 260 + Math.sin(iky.wobble) * 5;
         }
 
-        if(hasExploded) { for(let i = explosionParticles.length - 1; i >= 0; i--) { let ep = explosionParticles[i]; ep.x += ep.vx; ep.y += ep.vy; ep.life -= 0.02; if(ep.life <= 0) { explosionParticles.splice(i, 1); continue; } ctx.beginPath(); ctx.arc(ep.x, ep.y, ep.size, 0, Math.PI*2); ctx.fillStyle = ep.color; ctx.globalAlpha = ep.life; ctx.fill(); ctx.globalAlpha = 1; } }
+        if(hasExploded) { for(let i = explosionParticles.length - 1; i >= 0; i--) { let ep = explosionParticles[i]; ep.x += ep.vx * dtMultiplier; ep.y += ep.vy * dtMultiplier; ep.life -= 0.02 * dtMultiplier; if(ep.life <= 0) { explosionParticles.splice(i, 1); continue; } ctx.beginPath(); ctx.arc(ep.x, ep.y, ep.size, 0, Math.PI*2); ctx.fillStyle = ep.color; ctx.globalAlpha = ep.life; ctx.fill(); ctx.globalAlpha = 1; } }
         
-        if (gameState === 'playing' && (ina.y > canvas.height || ina.y < 0)) resetGame();
+        if (gameState === 'playing' && (ina.y > canvas.height || ina.y < 0)) resetGame('fall');
 
         for (let i = pipes.length - 1; i >= 0; i--) {
             let p = pipes[i]; 
-            if(gameState === 'playing') p.x -= pipeSpeed;
+            if(gameState === 'playing') p.x -= pipeSpeed * dtMultiplier;
             
             ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
             ctx.strokeStyle = "rgba(255, 183, 213, 0.8)";
@@ -450,7 +473,7 @@
             ctx.fillText("☁️", p.x + p.w/2, p.y - 15);
             ctx.fillText("☁️", p.x + p.w/2, p.y + p.h + 15);
 
-            if (gameState === 'playing' && ina.x+ina.radius > p.x && ina.x-ina.radius < p.x+p.w && (ina.y-ina.radius < p.y || ina.y+ina.radius > p.y+p.h)) resetGame();
+            if (gameState === 'playing' && ina.x+ina.radius > p.x && ina.x-ina.radius < p.x+p.w && (ina.y-ina.radius < p.y || ina.y+ina.radius > p.y+p.h)) resetGame('hit');
             if (gameState === 'playing' && !p.scored && p.x + p.w < ina.x) { score++; scoreDisplay.innerText = score; p.scored = true; playSFX('score'); vibe(20); if (score === 16) { gameState = 'won'; scoreDisplay.style.display = 'none'; } }
             if (p.x + p.w < -50) pipes.splice(i, 1);
         }
@@ -459,12 +482,18 @@
         drawEmoji(ina, "🩷", "Ina", "255, 150, 200");
     }
 
-    function resetGame() {
+    function resetGame(reason) {
         playSFX('hit'); vibe([50, 50, 100]); gameState = 'over'; 
         const overlay = document.getElementById('ui-overlay');
         overlay.style.display = 'flex';
         overlay.style.backdropFilter = 'blur(10px)';
-        document.getElementById('ui-text').innerHTML = "Yah, Jatuh! 💔"; 
+        
+        if (reason === 'hit') {
+            document.getElementById('ui-text').innerHTML = "aduh.. nabrak 💔";
+        } else {
+            document.getElementById('ui-text').innerHTML = "Yah, Jatuh! 💔"; 
+        }
+        
         document.getElementById('ui-subtext').innerHTML = "Tap layar buat coba lagi. 🤍"; 
         document.getElementById('ui-subtext').style.display = 'block';
         scoreDisplay.style.display = 'none';
@@ -482,6 +511,7 @@
         score = 0; pipes = []; hasExploded = false; explosionParticles = []; 
         ina.y = 260; ina.vy = 0; ina.trail = []; 
         iky.y = 260; iky.trail = []; scoreDisplay.innerText = 0;
+        pipeSpawnTimer = 0; trailTimer = 0;
 
         let delays = [
             { text: "Ready?", time: 800 },
